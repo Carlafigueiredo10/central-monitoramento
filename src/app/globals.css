@@ -2,7 +2,135 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
 body {
-  background-color: #fbfaf7;
-  color: #1f2430;
+  background-color: #07111b;
+  color: #f0f4f8;
+}
+
+/*
+  Profundidade do fundo: três focos de luz muito fracos sobre o quase-preto,
+  mais uma vinheta. Fixo, para que o conteúdo role sobre a atmosfera.
+*/
+.atmosfera {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(58rem 40rem at 78% -6%, rgba(79, 124, 255, 0.13), transparent 62%),
+    radial-gradient(46rem 34rem at 6% 8%, rgba(114, 87, 255, 0.1), transparent 60%),
+    radial-gradient(70rem 46rem at 50% 108%, rgba(57, 230, 157, 0.05), transparent 64%),
+    radial-gradient(120% 92% at 50% 50%, transparent 42%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* Grão discreto, para o fundo não parecer plástico. */
+.atmosfera::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E");
+}
+
+/* Órbitas do canto superior direito: quase imperceptíveis. */
+.orbitas {
+  position: fixed;
+  top: -14rem;
+  right: -12rem;
+  width: 46rem;
+  height: 46rem;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.34;
+}
+
+/* Entrada dos blocos, escalonada por --atraso. */
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.surgir {
+  opacity: 0;
+  animation: surgir 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation-delay: var(--atraso, 0ms);
+}
+
+/* Respiração do indicador de monitoramento ativo. */
+@keyframes respirar {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(57, 230, 157, 0.4);
+  }
+  50% {
+    opacity: 0.72;
+    box-shadow: 0 0 0 5px rgba(57, 230, 157, 0);
+  }
+}
+
+.respirar {
+  animation: respirar 3.4s ease-in-out infinite;
+}
+
+/* Varredura lenta sobre a barra de risco de chuva. */
+@keyframes varrer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}
+
+.varrer {
+  animation: varrer 4.5s ease-in-out infinite;
+}
+
+/* Alinhamento de números em tabelas e valores monetários. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+*:focus-visible {
+  outline: 2px solid #4f7cff;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .surgir,
+  .respirar,
+  .varrer {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

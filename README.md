@@ -167,7 +167,7 @@ Importe o repositório na Vercel, cadastre as mesmas variáveis de ambiente em
 *Settings › Environment Variables* e faça o deploy. O cron descrito em
 `vercel.json` passa a rodar automaticamente.
 
-**Aplicação em produção:** <!-- link da Vercel -->
+**Aplicação em produção:** <https://central-monitoramento-beta.vercel.app>
 
 ---
 

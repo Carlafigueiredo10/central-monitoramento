@@ -2,6 +2,7 @@
 
 import { Aviso, Cartao, Esqueleto, RotuloSecao } from "@/components/Base";
 import { IconeGota, IconeNuvem } from "@/components/Icones";
+import { IlustracaoClima } from "@/components/IlustracaoClima";
 import { numeroBr } from "@/lib/formato";
 import type { Clima } from "@/lib/tipos";
 
@@ -23,15 +24,15 @@ export function CartaoClima({
 }) {
   return (
     <Cartao id="clima" atraso={80} className="p-6 lg:col-span-7 lg:p-8">
-      {/* Composição atmosférica decorativa do canto direito. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-10 -top-16 h-64 w-64 rounded-full opacity-[0.55] blur-2xl"
-        style={{
-          background:
-            "radial-gradient(circle at 40% 40%, rgba(79,124,255,0.30), rgba(114,87,255,0.12) 45%, transparent 70%)",
-        }}
-      />
+      {/* Cena atmosférica: acompanha a condição vinda da API. */}
+      {clima && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[62%] max-w-[420px] opacity-90 sm:block"
+        >
+          <IlustracaoClima condicao={clima.condicao} />
+        </div>
+      )}
 
       <div className="relative">
         <RotuloSecao icone={<IconeNuvem className="h-3.5 w-3.5" />}>

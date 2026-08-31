@@ -77,6 +77,10 @@ Os dados chegam crus e são normalizados antes de qualquer uso:
 - A probabilidade de chuva é normalizada para um inteiro de 0 a 100.
 - A temperatura é arredondada para uma casa decimal.
 
+Como o plano gratuito da AwesomeAPI é limitado por IP, a aplicação recorre a uma
+fonte de contingência ([Frankfurter](https://frankfurter.dev/)) quando a fonte
+principal está indisponível, em vez de exibir erro.
+
 ## Automação
 
 A cada leitura registrada, o servidor aplica automaticamente as regras de negócio

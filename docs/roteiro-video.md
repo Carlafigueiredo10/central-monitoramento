@@ -82,11 +82,13 @@ Supabase.*
 > segunda camada, as duas tabelas têm Row Level Security ativado sem policies
 > públicas — mesmo que a URL vazasse, nenhuma linha seria legível.
 >
-> O maior desafio foi justamente confiabilidade da integração: dados de fonte
-> externa chegam em formatos que você não controla e podem simplesmente não vir.
-> A probabilidade de chuva, por exemplo, às vezes volta nula. Se eu não tratasse
-> isso, a gravação quebraria. A regra que adotei foi nunca deixar a tela parecer
-> funcionando com dado velho: ou o dado é atual, ou a aplicação avisa."
+> O maior desafio foi a confiabilidade da integração. Local funcionava, mas no
+> primeiro deploy a API de câmbio respondeu 429, cota excedida: o plano gratuito
+> dela limita por IP, e em produção o IP de saída é compartilhado — a cota já
+> chegava esgotada por outras pessoas. Foi um problema que só apareceu em
+> produção, e o log foi o que permitiu descobrir a causa. A solução foi manter
+> uma fonte de contingência: se a principal falha, a aplicação usa a segunda em
+> vez de mostrar erro."
 
 *Tela: `src/lib/supabase.ts` e o `schema.sql` com o `enable row level security`.*
 

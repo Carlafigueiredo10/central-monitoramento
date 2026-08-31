@@ -8,6 +8,11 @@ const URL_CLIMA =
 
 const URL_CAMBIO = "https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL";
 
+const URL_CAMBIO_CONTINGENCIA = "https://api.frankfurter.dev/v1/latest";
+
+export const FONTE_PRINCIPAL = "AwesomeAPI";
+export const FONTE_CONTINGENCIA = "Frankfurter";
+
 /** Erro de integração com mensagem já pronta para o usuário final. */
 export class ErroIntegracao extends ErroAmigavel {
   constructor(public servico: string) {
@@ -84,8 +89,11 @@ export async function buscarClima(): Promise<Clima> {
   };
 }
 
-/** Cotações do dólar e do euro em reais (AwesomeAPI, API pública sem chave). */
-export async function buscarCambio(): Promise<Cambio> {
+/**
+ * Cotações pela fonte principal (AwesomeAPI).
+ * Os valores chegam como texto e precisam ser convertidos.
+ */
+async function cambioPelaFontePrincipal(): Promise<Cambio> {
   const dados = await obterJson(URL_CAMBIO, "câmbio");
 
   // A AwesomeAPI devolve os valores como string: convertemos e arredondamos.
@@ -94,7 +102,42 @@ export async function buscarCambio(): Promise<Cambio> {
 
   if (!Number.isFinite(usd) || !Number.isFinite(eur)) throw new ErroIntegracao("câmbio");
 
-  return { usd: arredondar(usd, 2), eur: arredondar(eur, 2) };
+  return { usd: arredondar(usd, 2), eur: arredondar(eur, 2), fonte: FONTE_PRINCIPAL };
+}
+
+/**
+ * Cotações pela fonte de contingência (Frankfurter), consultada quando a fonte
+ * principal está indisponível. Cada moeda é uma consulta, feitas em paralelo.
+ */
+async function cambioPelaContingencia(): Promise<Cambio> {
+  const [dolar, euro] = await Promise.all([
+    obterJson(`${URL_CAMBIO_CONTINGENCIA}?base=USD&symbols=BRL`, "câmbio (contingência)"),
+    obterJson(`${URL_CAMBIO_CONTINGENCIA}?base=EUR&symbols=BRL`, "câmbio (contingência)"),
+  ]);
+
+  const usd = Number(dolar?.rates?.BRL);
+  const eur = Number(euro?.rates?.BRL);
+
+  if (!Number.isFinite(usd) || !Number.isFinite(eur)) throw new ErroIntegracao("câmbio");
+
+  return { usd: arredondar(usd, 2), eur: arredondar(eur, 2), fonte: FONTE_CONTINGENCIA };
+}
+
+/**
+ * Cotações do dólar e do euro em reais.
+ *
+ * A fonte principal é a AwesomeAPI. O plano gratuito dela é limitado por IP, e
+ * em produção o IP de saída é compartilhado — a cota pode chegar esgotada por
+ * terceiros. Nesse caso a aplicação recorre a uma fonte de contingência em vez
+ * de exibir erro, e registra qual das duas respondeu.
+ */
+export async function buscarCambio(): Promise<Cambio> {
+  try {
+    return await cambioPelaFontePrincipal();
+  } catch {
+    console.warn("[integracao:câmbio] fonte principal indisponível, usando contingência");
+    return await cambioPelaContingencia();
+  }
 }
 
 /** Consulta as duas APIs externas em paralelo e devolve o painel já tratado. */

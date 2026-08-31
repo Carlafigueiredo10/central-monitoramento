@@ -7,6 +7,8 @@ export type Clima = {
 export type Cambio = {
   usd: number;
   eur: number;
+  /** Qual fonte de câmbio respondeu: a principal ou a de contingência. */
+  fonte: string;
 };
 
 export type Painel = {

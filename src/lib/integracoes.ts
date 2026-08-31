@@ -16,6 +16,34 @@ export class ErroIntegracao extends ErroAmigavel {
   }
 }
 
+/** Cabeçalhos enviados às APIs públicas, identificando a aplicação. */
+const CABECALHOS = {
+  "User-Agent": "CentralDeMonitoramento/1.0 (projeto academico UniFECAF)",
+  Accept: "application/json",
+};
+
+/**
+ * Faz a requisição e devolve o JSON, registrando no log do servidor a causa
+ * real de qualquer falha — o usuário recebe apenas a mensagem tratada.
+ */
+async function obterJson(url: string, servico: string): Promise<any> {
+  try {
+    const resposta = await fetch(url, { cache: "no-store", headers: CABECALHOS });
+    if (!resposta.ok) {
+      const corpo = await resposta.text().catch(() => "");
+      console.error(
+        `[integracao:${servico}] HTTP ${resposta.status} ${resposta.statusText} — ${corpo.slice(0, 300)}`,
+      );
+      throw new ErroIntegracao(servico);
+    }
+    return await resposta.json();
+  } catch (causa) {
+    if (causa instanceof ErroIntegracao) throw causa;
+    console.error(`[integracao:${servico}] falha na requisição`, causa);
+    throw new ErroIntegracao(servico);
+  }
+}
+
 function arredondar(valor: number, casas: number): number {
   const fator = 10 ** casas;
   return Math.round(valor * fator) / fator;
@@ -36,14 +64,7 @@ export function descreverTempo(codigo: number): string {
 
 /** Clima atual em São Paulo (Open-Meteo, API pública sem chave). */
 export async function buscarClima(): Promise<Clima> {
-  let dados: any;
-  try {
-    const resposta = await fetch(URL_CLIMA, { cache: "no-store" });
-    if (!resposta.ok) throw new Error(String(resposta.status));
-    dados = await resposta.json();
-  } catch {
-    throw new ErroIntegracao("clima");
-  }
+  const dados = await obterJson(URL_CLIMA, "clima");
 
   const temperatura = Number(dados?.current?.temperature_2m);
   const codigo = Number(dados?.current?.weather_code);
@@ -65,14 +86,7 @@ export async function buscarClima(): Promise<Clima> {
 
 /** Cotações do dólar e do euro em reais (AwesomeAPI, API pública sem chave). */
 export async function buscarCambio(): Promise<Cambio> {
-  let dados: any;
-  try {
-    const resposta = await fetch(URL_CAMBIO, { cache: "no-store" });
-    if (!resposta.ok) throw new Error(String(resposta.status));
-    dados = await resposta.json();
-  } catch {
-    throw new ErroIntegracao("câmbio");
-  }
+  const dados = await obterJson(URL_CAMBIO, "câmbio");
 
   // A AwesomeAPI devolve os valores como string: convertemos e arredondamos.
   const usd = parseFloat(dados?.USDBRL?.bid);
